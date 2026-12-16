@@ -1,0 +1,4 @@
+{
+  "name": "Zerocracy vitals",
+  "description": "Collect activity from the current repository and download its vitals report from the workflow run. Requires a ZEROCRACY_TOKEN repository secret."
+}

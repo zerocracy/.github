@@ -1,0 +1,43 @@
+# Add the repository secret ZEROCRACY_TOKEN before running this workflow.
+name: Zerocracy vitals
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_name:
+        description: Zerocracy job name without .fb (1–32 lowercase letters, digits or hyphens)
+        type: string
+        required: true
+
+permissions: read-all
+
+concurrency:
+  group: zerocracy-vitals
+  cancel-in-progress: false
+
+env:
+  FACTBASE: ${{ inputs.job_name }}.fb
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Collect repository activity
+        uses: zerocracy/judges-action@6e19bf99c4e4ce695b45a468e6b8e4768478ac0d # 0.17.23
+        with:
+          token: ${{ secrets.ZEROCRACY_TOKEN }}
+          repositories: ${{ github.repository }}
+          factbase: ${{ env.FACTBASE }}
+      - name: Render the report
+        uses: zerocracy/pages-action@832b2757fb761acf015b0e0595fef9d245f06ea5 # 0.7.0
+        with:
+          factbase: ${{ env.FACTBASE }}
+          output: pages
+      - name: Save the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zerocracy-vitals
+          path: pages/
+          if-no-files-found: error
